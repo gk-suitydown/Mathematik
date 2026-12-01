@@ -27,7 +27,7 @@ main{min-width:0}.topbar{height:76px;background:var(--surface);border-bottom:1px
       <button class="nav-btn" data-view="games"><span>♟</span> Minigames</button>
       <button class="nav-btn" data-view="profile"><span>◉</span> Meu progresso</button>
     </nav>
-    <div class="sidebar-bottom"><div class="tiny">PROTÓTIPO 0.6</div><p>O conhecimento é uma construção.</p></div>
+    <div class="sidebar-bottom"><div class="tiny">PROTÓTIPO 0.8</div><p>O conhecimento é uma construção.</p></div>
   </aside>
   <main>
     <header class="topbar"><button class="mobile-menu" id="menuBtn">☰</button><div class="breadcrumb" id="crumb">Visão geral</div>
@@ -172,6 +172,95 @@ MATH_DATA.tracks.algebra={topics:[
 
 </script>
 <script>
+// Trilha "Funções". Respostas dos geradores sempre numéricas. Usa ri e pick de numbers.js.
+MATH_DATA.tracks.functions=(()=>{
+const m=n=>n<0?'−'+(-n):String(n);
+const T=(n,v)=>n===0?'':(n<0?' − ':' + ')+(Math.abs(n)===1&&v?'':Math.abs(n))+v;
+const L=a=>(a<0?'−':'')+(Math.abs(a)===1?'':Math.abs(a));
+const poly=(a,b,c)=>`${L(a)}x²${T(b,'x')}${T(c,'')}`;
+const lin=p=>p===0?'x':`x ${p<0?'+':'−'} ${Math.abs(p)}`;
+const P=(x,y)=>`(${m(x)}, ${m(y)})`;
+const R={topics:[
+{id:'fn-noc',title:'Noção de função e valor numérico',level:'Iniciante',
+ help:{hint:'Troque o x pelo valor dado, entre parênteses, e calcule seguindo a ordem das operações. Em f(g(x)), resolva primeiro o g.',
+  method:['Escreva a regra e substitua o x pelo número, entre parênteses','Calcule potências, depois multiplicações, depois somas e subtrações','Se a pergunta for "para qual x", monte a equação f(x) = valor e isole x','Em f(g(x)), ache g(x) primeiro e use o resultado como entrada de f'],
+  example:{q:'f(x) = 4x − 5. Quanto vale f(9)?',steps:['Substituindo: 4 × 9 − 5','Multiplicação: 36 − 5','Resultado: f(9) = 31']}},
+ pure:{h:'Por que uma entrada não pode ter duas saídas?',p:'Uma função é uma regra confiável: a mesma entrada sempre dá o mesmo resultado. Se x = 9 pudesse dar 3 e também −3, ninguém saberia qual usar.',steps:['É por isso que √9 vale só 3, e não ±3','As duas soluções de x² = 9 vêm da equação, não da raiz','Num gráfico, isso vira o teste da reta vertical: ela corta a curva em no máximo um ponto']},
+ lesson:[{h:'Função é uma máquina',p:'Uma função associa a cada entrada x exatamente uma saída f(x). Em f(x) = 2x + 3, a máquina dobra a entrada e soma 3. Para x = 4, a saída é f(4) = 11.'},
+ {h:'Lendo a notação',p:'f(4) lê-se "f de 4" e significa: coloque 4 no lugar de x. Já f(g(x)) é uma máquina depois da outra: a saída de g vira a entrada de f.'}],
+ example:{q:'f(x) = 2x + 3. Quanto vale f(4)?',steps:['Substituindo x por 4: 2 × 4 + 3','Multiplicação: 8 + 3','Resultado: f(4) = 11']},
+ exercises:[{q:'f(x) = 3x − 2. Quanto vale f(5)?',a:'13',ex:'3 × 5 − 2 = 15 − 2 = 13.'},{q:'f(x) = x² + 1. Quanto vale f(4)?',a:'17',ex:'4² + 1 = 16 + 1 = 17.'},{q:'f(x) = 2x + 6. Para qual x temos f(x) = 20?',a:'7',ex:'2x + 6 = 20, então 2x = 14 e x = 7.'},{q:'f(x) = x² − 3x. Quanto vale f(−2)?',a:'10',ex:'(−2)² − 3(−2) = 4 + 6 = 10.'},{q:'f(x) = 5x − 1. Quanto vale f(2) + f(0)?',a:'8',ex:'f(2) = 9 e f(0) = −1, então 9 + (−1) = 8.'},{q:'f(x) = x + 4 e g(x) = 2x. Quanto vale f(g(3))?',a:'10',ex:'g(3) = 6 e f(6) = 6 + 4 = 10.'}],
+ gen:(nivel='facil')=>{
+  if(nivel==='facil'){let a=ri(2,9),b=ri(1,12),x=ri(1,9);return{q:`f(x) = ${a}x + ${b}. Quanto vale f(${x})?`,a:String(a*x+b),ex:`${a} × ${x} + ${b} = ${a*x} + ${b} = ${a*x+b}.`}}
+  if(nivel==='medio'){
+   if(Math.random()<.5){let a=ri(2,9),b=pick([-1,1])*ri(1,15),x=ri(2,12),k=a*x+b;return{q:`f(x) = ${a}x${T(b,'')}. Para qual x temos f(x) = ${k}?`,a:String(x),ex:`${a}x${T(b,'')} = ${k}, então ${a}x = ${k-b} e x = ${x}.`}}
+   let a=ri(1,4),b=ri(-6,6),c=ri(-5,9),x=pick([-4,-3,-2,-1,2,3,4,5]),v=a*x*x+b*x+c;return{q:`f(x) = ${poly(a,b,c)}. Quanto vale f(${m(x)})?`,a:String(v),ex:`${a}(${x})² + (${b})(${x}) + (${c}) = ${a*x*x} + (${b*x}) + (${c}) = ${v}.`}}
+  let a=ri(2,6),b=pick([-1,1])*ri(1,9),d=ri(1,3),x=ri(2,6),v=a*(x*x-d)+b;return{q:`f(x) = ${a}x${T(b,'')} e g(x) = x² − ${d}. Quanto vale f(g(${x}))?`,a:String(v),ex:`g(${x}) = ${x}² − ${d} = ${x*x-d}. Então f(${x*x-d}) = ${a} × ${x*x-d}${T(b,'')} = ${v}.`}}},
+{id:'fn-afim',title:'Função afim (a reta)',level:'Iniciante',
+ help:{hint:'O coeficiente a é quanto y varia quando x aumenta 1: a = (y₂ − y₁) ÷ (x₂ − x₁). Depois ache b usando um dos pontos. A raiz é o x que dá f(x) = 0.',
+  method:['Calcule a = (y₂ − y₁) ÷ (x₂ − x₁)','Substitua um dos pontos em y = ax + b para achar b','Com a e b, calcule o valor pedido','A raiz de ax + b é x = −b ÷ a'],
+  example:{q:'Reta por (2, 3) e (6, 11)',steps:['a = (11 − 3) ÷ (6 − 2) = 8 ÷ 4 = 2','Usando (2, 3): 3 = 2 × 2 + b, então b = −1','A função é f(x) = 2x − 1']}},
+ pure:{h:'Por que o gráfico é uma reta?',p:'Numa função afim, f(x + 1) − f(x) = a, o mesmo valor para qualquer x. Se a cada passo para a direita o y muda sempre a mesma quantidade, os pontos ficam alinhados.',steps:['f(x) = 3x + 1: f(1) = 4, f(2) = 7, f(3) = 10','As diferenças são sempre 3','Numa função quadrática as diferenças mudam, e por isso o gráfico entorta']},
+ lesson:[{h:'A forma f(x) = ax + b',p:'O número a é o coeficiente angular: quanto y varia a cada 1 unidade de x. O número b é o valor inicial, pois f(0) = b. Se a > 0 a função cresce, e se a < 0 ela decresce.'},
+ {h:'A raiz',p:'A raiz é o x em que f(x) = 0, o ponto onde a reta corta o eixo x. Em f(x) = 2x − 6 temos 2x = 6, então a raiz é x = 3.'}],
+ example:{q:'f(x) = 2x − 6. Qual é a raiz?',steps:['Igualando a zero: 2x − 6 = 0','Somando 6: 2x = 6','Dividindo por 2: x = 3']},
+ exercises:[{q:'Uma reta passa por (1, 5) e (3, 11). Qual é o coeficiente angular?',a:'3',ex:'(11 − 5) ÷ (3 − 1) = 6 ÷ 2 = 3.'},{q:'f(x) = 2x − 8. Qual é a raiz de f?',a:'4',ex:'2x − 8 = 0, então x = 4.'},{q:'f(x) = −x + 7. Quanto vale f(0)?',a:'7',ex:'f(0) = −0 + 7 = 7, o valor de b.'},{q:'Uma reta passa por (0, 4) e (2, 10). Quanto vale f(5)?',a:'19',ex:'a = 6 ÷ 2 = 3 e b = 4, então f(5) = 3 × 5 + 4 = 19.'},{q:'f(x) = 5x − 15. Qual é a raiz de f?',a:'3',ex:'5x = 15, então x = 3.'},{q:'Um táxi cobra R$ 6 fixos mais R$ 2 por km. Quanto custa uma corrida de 10 km?',a:'26',ex:'f(x) = 2x + 6, então f(10) = 20 + 6 = 26.'}],
+ gen:(nivel='facil')=>{
+  if(nivel==='facil'){let a=ri(2,9),r=ri(1,12);if(Math.random()<.5)return{q:`f(x) = ${a}x − ${a*r}. Qual é a raiz de f?`,a:String(r),ex:`${a}x − ${a*r} = 0, então ${a}x = ${a*r} e x = ${r}.`};return{q:`f(x) = −${a}x + ${a*r}. Qual é a raiz de f?`,a:String(r),ex:`−${a}x + ${a*r} = 0, então ${a}x = ${a*r} e x = ${r}.`}}
+  let a=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),b=ri(-10,10),x1=ri(0,4),x2=x1+ri(1,5),y1=a*x1+b,y2=a*x2+b;
+  if(nivel==='medio')return{q:`Uma reta passa por ${P(x1,y1)} e ${P(x2,y2)}. Qual é o coeficiente angular?`,a:String(a),ex:`(${m(y2)} − ${m(y1)}) ÷ (${x2} − ${x1}) = ${m(y2-y1)} ÷ ${x2-x1} = ${m(a)}.`};
+  let x3=ri(6,15);return{q:`Uma reta passa por ${P(x1,y1)} e ${P(x2,y2)}. Quanto vale f(${x3})?`,a:String(a*x3+b),ex:`a = ${m(y2-y1)} ÷ ${x2-x1} = ${m(a)}. Usando o primeiro ponto: b = ${m(y1)} − (${m(a)})(${x1}) = ${m(b)}. Então f(${x3}) = ${m(a)} × ${x3} + (${m(b)}) = ${m(a*x3+b)}.`}}},
+{id:'fn-quad',title:'Função quadrática',level:'Intermediário',
+ help:{hint:'Vértice: x = −b ÷ (2a). O valor do vértice é f nesse x. Discriminante: Δ = b² − 4ac. Soma das raízes = −b ÷ a e produto = c ÷ a.',
+  method:['Identifique a, b e c em f(x) = ax² + bx + c','Ache o x do vértice: x = −b ÷ (2a)','Substitua esse x em f para achar o valor mínimo (se a > 0) ou máximo (se a < 0)','Para o discriminante, calcule b² − 4ac'],
+  example:{q:'f(x) = x² − 8x + 7',steps:['a = 1, b = −8, c = 7','x do vértice: 8 ÷ 2 = 4','f(4) = 16 − 32 + 7 = −9, o valor mínimo']}},
+ pure:{h:'Por que o vértice fica em −b/(2a)?',p:'A parábola é simétrica. As duas raízes ficam à mesma distância do vértice, então o x do vértice é a média delas. Como a soma das raízes é −b/a, a média é −b/(2a).',steps:['Em x² − 6x + 5 as raízes são 1 e 5','A média é (1 + 5) ÷ 2 = 3, e −b/(2a) = 6/2 = 3','O vértice está exatamente no meio']},
+ lesson:[{h:'A parábola',p:'Uma função quadrática tem a forma f(x) = ax² + bx + c, com a ≠ 0. Seu gráfico é uma parábola: se a > 0, abre para cima e tem valor mínimo; se a < 0, abre para baixo e tem valor máximo.'},
+ {h:'Vértice, raízes e discriminante',p:'O vértice é o ponto mais baixo (ou mais alto), no x = −b ÷ (2a). As raízes dependem de Δ = b² − 4ac: se Δ > 0 há duas, se Δ = 0 há uma, e se Δ < 0 não há nenhuma raiz real.'}],
+ example:{q:'f(x) = x² − 6x + 5',steps:['x do vértice: 6 ÷ 2 = 3','f(3) = 9 − 18 + 5 = −4','As raízes são 1 e 5 (soma 6 e produto 5)']},
+ exercises:[{q:'f(x) = x² − 4x + 3. Quanto vale f(5)?',a:'8',ex:'25 − 20 + 3 = 8.'},{q:'f(x) = x² − 6x + 8. Qual é o x do vértice?',a:'3',ex:'−b ÷ (2a) = 6 ÷ 2 = 3.'},{q:'f(x) = x² − 6x + 8. Qual é o valor mínimo de f?',a:'-1',ex:'f(3) = 9 − 18 + 8 = −1.'},{q:'Quanto vale o discriminante Δ de x² − 5x + 4?',a:'9',ex:'Δ = (−5)² − 4 × 1 × 4 = 25 − 16 = 9.'},{q:'Quanto vale a soma das raízes de x² − 7x + 10?',a:'7',ex:'Soma = −b ÷ a = 7. (As raízes são 2 e 5.)'},{q:'Quanto vale o produto das raízes de x² − 7x + 10?',a:'10',ex:'Produto = c ÷ a = 10.'}],
+ gen:(nivel='facil')=>{
+  if(nivel==='facil'){let a=ri(1,3),b=ri(-6,6),c=ri(-5,9),x=ri(1,5),v=a*x*x+b*x+c;return{q:`f(x) = ${poly(a,b,c)}. Quanto vale f(${x})?`,a:String(v),ex:`${a}(${x})² + (${b})(${x}) + (${c}) = ${a*x*x} + (${b*x}) + (${c}) = ${v}.`}}
+  if(nivel==='medio'){let a=ri(1,4),xv=ri(-6,8),b=-2*a*xv,c=ri(-10,10);return{q:`f(x) = ${poly(a,b,c)}. Qual é o x do vértice?`,a:String(xv),ex:`x = −b ÷ (2a) = −(${b}) ÷ ${2*a} = ${xv}.`}}
+  let s=pick([1,-1]),A=s*ri(1,5),xv=ri(-5,7),k=ri(-12,12),b=-2*A*xv,c=A*xv*xv+k;return{q:`Qual é o valor ${s>0?'mínimo':'máximo'} de f(x) = ${poly(A,b,c)}?`,a:String(k),ex:`x do vértice: −(${b}) ÷ ${2*A} = ${xv}. Então f(${xv}) = ${A}(${xv})² + (${b})(${xv}) + (${c}) = ${k}.`}}},
+{id:'fn-dom',title:'Domínio, imagem e restrições',level:'Intermediário',
+ help:{hint:'O domínio é o conjunto de x permitidos. Não pode haver divisão por zero nem raiz de número negativo.',
+  method:['Ache o que "quebra" a função: denominador zero ou número negativo dentro da raiz','Para uma raiz √(expressão), exija expressão ≥ 0 e resolva a inequação','Para uma fração, exija denominador ≠ 0','Com várias restrições, valem todas ao mesmo tempo'],
+  example:{q:'f(x) = √(3x − 7). Menor inteiro do domínio?',steps:['Exigimos 3x − 7 ≥ 0, então x ≥ 7/3 ≈ 2,33','O menor inteiro que serve é 3']}},
+ pure:{h:'Por que não dá para dividir por zero?',p:'Dividir é desfazer uma multiplicação: a ÷ 0 = c significaria c × 0 = a. Com a ≠ 0 isso é impossível, pois c × 0 é sempre 0. Com a = 0 qualquer c serviria, e o resultado ficaria indeterminado.',steps:['5 ÷ 0 não tem resposta: nenhum número vezes 0 dá 5','0 ÷ 0 tem infinitas respostas: qualquer número vezes 0 dá 0','Por isso o domínio de 1/(x − 3) exclui o x = 3']},
+ lesson:[{h:'Domínio e imagem',p:'O domínio é o conjunto de valores de x que a função aceita. A imagem é o conjunto de valores de y que ela produz. Em f(x) = x², o domínio é todos os reais, mas a imagem só tem números maiores ou iguais a 0.'},
+ {h:'O que restringe o domínio',p:'Duas coisas principais: denominador igual a zero (1/(x − 3) não aceita x = 3) e raiz quadrada de número negativo (√(x − 2) só aceita x ≥ 2).'}],
+ example:{q:'f(x) = √(x − 2). Menor inteiro do domínio?',steps:['Exigimos x − 2 ≥ 0','Então x ≥ 2','O menor inteiro é 2']},
+ exercises:[{q:'Qual é o único valor de x fora do domínio de f(x) = 1/(x − 4)?',a:'4',ex:'O denominador zera em x = 4.'},{q:'f(x) = √(x − 2). Qual é o menor inteiro do domínio?',a:'2',ex:'x − 2 ≥ 0, então x ≥ 2.'},{q:'Quantos inteiros de 1 a 10 (inclusive) estão no domínio de f(x) = √(x − 6)?',a:'5',ex:'x ≥ 6, então x = 6, 7, 8, 9, 10: são 5.'},{q:'Qual é o menor valor da imagem de f(x) = x²?',a:'0',ex:'Um quadrado nunca é negativo, e f(0) = 0.'},{q:'f(x) = 2x + 1 com domínio {0, 1, 2}. Quanto vale a soma dos elementos da imagem?',a:'9',ex:'f(0) = 1, f(1) = 3 e f(2) = 5, e 1 + 3 + 5 = 9.'},{q:'Uma função tem f(1) = 4, f(2) = 7 e f(3) = 10, com variação constante. Quanto vale f(4)?',a:'13',ex:'A cada passo o valor sobe 3, então f(4) = 10 + 3 = 13.'}],
+ gen:(nivel='facil')=>{
+  if(nivel==='facil'){let k=pick([-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,10]);return{q:`Qual valor de x fica fora do domínio de f(x) = 1/(${lin(k)})?`,a:String(k),ex:`O denominador ${lin(k)} é zero quando x = ${m(k)}.`}}
+  if(nivel==='medio'){let a=ri(2,5),b=ri(1,20),r=Math.ceil(b/a);return{q:`f(x) = √(${a}x − ${b}). Qual é o menor inteiro do domínio?`,a:String(r),ex:`${a}x − ${b} ≥ 0, então x ≥ ${b}/${a} (que fica entre ${r-1} e ${r}). O menor inteiro é ${r}.`}}
+  let p=ri(-3,5),q=ri(p+1,p+6),Lo=ri(p-4,p-1),H=ri(q+1,q+5);return{q:`Quantos inteiros de ${m(Lo)} a ${H} (inclusive) estão no domínio de f(x) = √(${lin(p)}) ÷ (${lin(q)})?`,a:String(H-p),ex:`A raiz exige x ≥ ${m(p)} e a fração exige x ≠ ${m(q)}. Os inteiros de ${m(p)} a ${H} são ${H-p+1}; tirando o ${m(q)}, sobram ${H-p}.`}}}
+]};
+/* ===== Gráficos: cada questão ganha .graph automaticamente a partir do enunciado ===== */
+const FX=e=>new Function('x','return '+e.replace(/−/g,'-').replace(/(\d)x/g,'$1*x').replace(/x²/g,'(x**2)'));
+const nm=v=>Number(String(v).replace('−','-'));
+const quad=g=>{let f=g.fn,c=f(0),a2=(f(1)+f(-1))/2-c;if(a2!==0){let xv=-((f(1)-f(-1))/2)/(2*a2);g.xr=[Math.floor(xv)-4,Math.ceil(xv)+4]}return g};
+const att=r=>{if(r.graph)return r;let q=r.q,a=Number(r.a),k;
+ if(!q.includes('g(')&&(k=q.match(/^f\(x\) = (.*)\. Quanto vale f\((.*)\)\?$/)))r.graph=quad({fn:FX(k[1]),sol:[[nm(k[2]),a]]});
+ else if(k=q.match(/^f\(x\) = (.*)\. Para qual x temos f\(x\) = (-?\d+)\?$/))r.graph=quad({fn:FX(k[1]),sol:[[a,nm(k[2])]]});
+ else if(k=q.match(/^f\(x\) = (.*)\. Qual é a raiz de f\?$/))r.graph={fn:FX(k[1]),reveal:true,sol:[[a,0,'raiz']]};
+ else if(k=q.match(/^Uma reta passa por \((.*?), (.*?)\) e \((.*?), (.*?)\)\. (.*)\?$/)){let[x1,y1,x2,y2]=[k[1],k[2],k[3],k[4]].map(nm),sl=(y2-y1)/(x2-x1),w=k[5].match(/^Quanto vale f\((\d+)\)$/);r.graph={fn:t=>sl*(t-x1)+y1,pts:[[x1,y1],[x2,y2]],sol:w?[[Number(w[1]),a]]:[]}}
+ else if(k=q.match(/^f\(x\) = (.*)\. Qual é o x do vértice\?$/)){let f=FX(k[1]);r.graph=quad({fn:f,reveal:true,sol:[[a,f(a),'vértice']]})}
+ else if(k=q.match(/^f\(x\) = (.*)\. Qual é o valor mínimo de f\?$/)){let f=FX(k[1]),c=f(0),a2=(f(1)+f(-1))/2-c,xv=-((f(1)-f(-1))/2)/(2*a2);r.graph=quad({fn:f,reveal:true,sol:[[xv,a,'vértice']]})}
+ else if(k=q.match(/^Qual é o valor (mínimo|máximo) de f\(x\) = (.*)\?$/)){let f=FX(k[2]),c=f(0),a2=(f(1)+f(-1))/2-c,xv=-((f(1)-f(-1))/2)/(2*a2);r.graph=quad({fn:f,reveal:true,sol:[[xv,a,'vértice']]})}
+ return r};
+const extra=(id,n)=>{
+ if(id==='fn-afim'&&n==='facil'&&Math.random()<.35){let a=pick([-3,-2,-1,1,2,3]);
+  if(Math.random()<.5){let r=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]),b=-a*r;return{q:'Pelo gráfico, qual é a raiz de f?',a:String(r),ex:`A reta cruza o eixo x no ponto (${m(r)}, 0), então a raiz é ${m(r)}.`,graph:{fn:t=>a*t+b,inline:true,must:[[r,0],[0,b]],sol:[[r,0,'raiz']]}}}
+  let b=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);return{q:'Pelo gráfico, em que valor de y a reta corta o eixo y?',a:String(b),ex:`A reta cruza o eixo y no ponto (0, ${m(b)}). Esse é o valor de b na forma f(x) = ax + b.`,graph:{fn:t=>a*t+b,inline:true,must:[[0,b]],sol:[[0,b,'corta o eixo y']]}}}
+ if(id==='fn-quad'&&n==='medio'&&Math.random()<.3){let A=pick([-2,-1,1,2]),xv=ri(-4,5),k=ri(-6,6);return{q:'Pelo gráfico, qual é o x do vértice da parábola?',a:String(xv),ex:`O vértice (o ponto mais ${A>0?'baixo':'alto'}) fica em x = ${m(xv)}.`,graph:{fn:t=>A*(t-xv)**2+k,inline:true,xr:[xv-4,xv+4],must:[[xv,k]],sol:[[xv,k,'vértice']]}}}
+ return null};
+R.topics.forEach(t=>{let g0=t.gen;t.gen=n=>att(extra(t.id,n)||g0(n));t.exercises.forEach(att)});
+return R})();
+
+</script>
+<script>
 const KEY='mathematik_progress_v01';
 const defaultState={xp:0,completed:[],attempts:0,correct:0,streak:0,seenWelcome:false};
 let state={...defaultState,...(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})()};
@@ -229,16 +318,34 @@ function showTrack(id){let c=courses.find(x=>x.id===id),t=MATH_DATA.tracks[id];s
 const XPB={facil:10,medio:15,dificil:20};let currentDiff='facil';state.streaks={facil:0,medio:0,dificil:0,...(state.streaks||{})};let T={};
 function openTopic(tr,tid){let t=MATH_DATA.tracks[tr].topics.find(x=>x.id===tid);T={tr,t,i:0,ok:0,goal:5,done:false};setView('topic');document.querySelector('#content').innerHTML=`<div class="lesson"><button class="secondary" onclick="showTrack('${tr}')">← Voltar aos tópicos</button><span class="tag">${esc(t.level)}</span><h1>${esc(t.title)}</h1>${t.lesson.map(s=>`<div class="lesson-box"><h2>${esc(s.h)}</h2><p>${esc(s.p)}</p></div>`).join('')}<div class="lesson-box"><h2>Exemplo guiado</h2><div class="formula">${esc(t.example.q)}</div>${t.example.steps.map((s,k)=>`<p><b>Passo ${k+1}:</b> ${esc(s)}</p>`).join('')}</div>${t.pure?pureBox(t.pure):''}<div class="lesson-box"><h2>Pratique <span class="pill" id="tProg"></span></h2><div class="diff-bar" id="tDiff"></div><div class="progressbar"><div id="tBar"></div></div><div id="tBody"></div></div></div>`;nextT()}
 function pureBox(x){return `<div class="lesson-box pure"><span class="tag">🧠 Matemática pura</span><h2>${esc(x.h)}</h2><p>${esc(x.p)}</p>${(x.steps||[]).map(s=>`<p style="margin:6px 0">${esc(s)}</p>`).join('')}</div>`}
-function nextT(){let t=T.t,q=(currentDiff==='facil'&&T.i<t.exercises.length)?t.exercises[T.i++]:t.gen(currentDiff);T.q=q;T.answered=false;T.tries=0;T.hinted=false;document.querySelector('#tBody').innerHTML=`<p style="font-size:20px"><b>${esc(q.q)}</b></p><div class="answer-row"><input id="tAns" inputmode="text" autocomplete="off" placeholder="Sua resposta"><button class="primary" onclick="checkT()">Verificar</button><button class="secondary" onclick="askHint()">💡 Pedir dica</button></div><div id="tFb"></div>`;let a=document.querySelector('#tAns');a.focus();a.onkeydown=e=>{if(e.key==='Enter')T.answered?nextT():checkT()};updT()}
+function showSol(){if(T.q.graph)drawGraph(true)}
+function drawGraph(sol){document.querySelector('#tGraph').innerHTML=graphSVG(T.q.graph,sol)}
+function toggleGraph(){let e=document.querySelector('#tGraph');if(e.innerHTML&&!T.answered)e.innerHTML='';else drawGraph(T.answered)}
+function graphSVG(G,sol){const W=340,H=270,p=30,f=G.fn,mk=sol?(G.sol||[]):[],pts=G.pts||[],all=pts.concat(mk,G.must||[]);
+let xs=all.map(q=>q[0]).concat([0]),ys=all.map(q=>q[1]).concat([0]),lo=Math.min(...xs)-1,hi=Math.max(...xs)+1;
+if(G.xr){lo=Math.min(lo,G.xr[0]);hi=Math.max(hi,G.xr[1])}else{lo-=1;hi+=1}
+if(hi-lo<8){let c=(lo+hi)/2;lo=Math.floor(c-4);hi=Math.ceil(c+4)}
+let y0=Math.min(...ys),y1=Math.max(...ys);if(f)for(let i=0;i<=80;i++){let v=f(lo+(hi-lo)*i/80);if(isFinite(v)){y0=Math.min(y0,v);y1=Math.max(y1,v)}}
+y0=Math.floor(y0-1);y1=Math.ceil(y1+1);if(y1-y0<6){y0-=2;y1+=2}
+const st=r=>[1,2,5,10,20,50,100].find(s=>r/s<=10)||200,sx=v=>p+(v-lo)/(hi-lo)*(W-2*p),sy=v=>H-p-(v-y0)/(y1-y0)*(H-2*p),fm=n=>String(Math.round(n*100)/100).replace('-','−').replace('.',',');
+let g='',sxs=st(hi-lo),sys=st(y1-y0);
+for(let v=Math.ceil(lo/sxs)*sxs;v<=hi;v+=sxs){g+=`<line x1="${sx(v)}" y1="${p-8}" x2="${sx(v)}" y2="${H-p+8}" stroke="#e6eaf0"/>`;if(v)g+=`<text x="${sx(v)}" y="${sy(0)+13}" font-size="10" fill="#667085" text-anchor="middle">${fm(v)}</text>`}
+for(let v=Math.ceil(y0/sys)*sys;v<=y1;v+=sys){g+=`<line x1="${p-8}" y1="${sy(v)}" x2="${W-p+8}" y2="${sy(v)}" stroke="#e6eaf0"/>`;if(v)g+=`<text x="${sx(0)-5}" y="${sy(v)+3}" font-size="10" fill="#667085" text-anchor="end">${fm(v)}</text>`}
+g+=`<line x1="${p-8}" y1="${sy(0)}" x2="${W-p+8}" y2="${sy(0)}" stroke="#667085" stroke-width="1.5"/><line x1="${sx(0)}" y1="${p-8}" x2="${sx(0)}" y2="${H-p+8}" stroke="#667085" stroke-width="1.5"/><text x="${W-p+10}" y="${sy(0)-5}" font-size="11" fill="#344054">x</text><text x="${sx(0)+6}" y="${p-12}" font-size="11" fill="#344054">y</text>`;
+if(f){let d='',on=false;for(let i=0;i<=240;i++){let x=lo+(hi-lo)*i/240,v=f(x);if(isFinite(v)&&v>=y0-.5&&v<=y1+.5){d+=(on?'L':'M')+sx(x).toFixed(1)+' '+sy(v).toFixed(1);on=true}else on=false}g+=`<path d="${d}" fill="none" stroke="#0d9488" stroke-width="2.5"/>`}
+const dot=(q,c)=>`<circle cx="${sx(q[0])}" cy="${sy(q[1])}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text x="${sx(q[0])+7}" y="${sy(q[1])-7}" font-size="11" font-weight="700" fill="${c}">${q[2]?q[2]+' ':''}(${fm(q[0])}, ${fm(q[1])})</text>`;
+pts.forEach(q=>g+=dot(q,'#2563eb'));mk.forEach(q=>g+=dot(q,'#d97706'));
+return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;display:block;margin:12px auto;background:#fff;border:1px solid #e6eaf0;border-radius:12px" role="img" aria-label="Gráfico da função">${g}</svg>`}
+function nextT(){let t=T.t,q=(currentDiff==='facil'&&T.i<t.exercises.length)?t.exercises[T.i++]:t.gen(currentDiff);T.q=q;T.answered=false;T.tries=0;T.hinted=false;document.querySelector('#tBody').innerHTML=`<p style="font-size:20px"><b>${esc(q.q)}</b></p><div id="tGraph"></div><div class="answer-row"><input id="tAns" inputmode="text" autocomplete="off" placeholder="Sua resposta"><button class="primary" onclick="checkT()">Verificar</button><button class="secondary" onclick="askHint()">💡 Pedir dica</button>${q.graph&&!q.graph.reveal&&!q.graph.inline?'<button class="secondary" onclick="toggleGraph()">📈 Ver gráfico</button>':''}</div><div id="tFb"></div>`;if(q.graph&&q.graph.inline)drawGraph(false);let a=document.querySelector('#tAns');a.focus();a.onkeydown=e=>{if(e.key==='Enter')T.answered?nextT():checkT()};updT()}
 function updT(){renderDiff();document.querySelector('#tProg').textContent=Math.min(T.ok,T.goal)+' / '+T.goal+' acertos';document.querySelector('#tBar').style.width=Math.min(100,T.ok/T.goal*100)+'%'}
 function normAns(v){return String(v).trim().toLowerCase().replace(/\s+/g,'').replace(',','.').replace(/[−–]/g,'-')}
-function checkT(){let v=document.querySelector('#tAns').value;if(T.answered||!v.trim())return;state.attempts++;T.tries++;let ok=normAns(v)===normAns(T.q.a);if(ok){T.answered=true;T.ok++;state.correct++;let clean=T.tries===1&&!T.hinted,gain=5,extra='',sg=state.streaks;if(clean){sg[currentDiff]++;gain=XPB[currentDiff]+Math.floor(sg[currentDiff]/5);if(sg[currentDiff]%5===0&&currentDiff!=='dificil')extra+=' 🔥 5 seguidas! Quer tentar o próximo nível?'}state.xp+=gain;if(T.ok>=T.goal&&!state.completed.includes(T.t.id)){state.completed.push(T.t.id);state.xp+=30;extra+=' 🎉 Tópico concluído! +30 XP bônus.'}save();updT();document.querySelector('#tFb').innerHTML=`<div class="feedback good">✔ Correto! +${gain} XP${!clean?' (com ajuda)':''}.${extra} ${esc(T.q.ex)}</div>${nextBtn()}`}else{state.streaks[currentDiff]=0;save();showHelp()}}
+function checkT(){let v=document.querySelector('#tAns').value;if(T.answered||!v.trim())return;state.attempts++;T.tries++;let ok=normAns(v)===normAns(T.q.a);if(ok){T.answered=true;T.ok++;state.correct++;let clean=T.tries===1&&!T.hinted,gain=5,extra='',sg=state.streaks;if(clean){sg[currentDiff]++;gain=XPB[currentDiff]+Math.floor(sg[currentDiff]/5);if(sg[currentDiff]%5===0&&currentDiff!=='dificil')extra+=' 🔥 5 seguidas! Quer tentar o próximo nível?'}state.xp+=gain;if(T.ok>=T.goal&&!state.completed.includes(T.t.id)){state.completed.push(T.t.id);state.xp+=30;extra+=' 🎉 Tópico concluído! +30 XP bônus.'}save();updT();document.querySelector('#tFb').innerHTML=`<div class="feedback good">✔ Correto! +${gain} XP${!clean?' (com ajuda)':''}.${extra} ${esc(T.q.ex)}</div>${nextBtn()}`;showSol()}else{state.streaks[currentDiff]=0;save();showHelp()}}
 function renderDiff(){document.querySelector('#tDiff').innerHTML=['facil','medio','dificil'].map(d=>`<button class="diff-btn ${d===currentDiff?'active':''}" onclick="setDiff('${d}')">${{facil:'Fácil',medio:'Médio',dificil:'Difícil'}[d]}</button>`).join('')+`<span class="streak-badge">🔥 ${state.streaks[currentDiff]}</span>`}
 function setDiff(d){if(d===currentDiff)return;currentDiff=d;nextT()}
 function askHint(){if(T.answered)return;T.hinted=true;document.querySelector('#tFb').innerHTML=`<div class="hint-box">💡 ${esc(T.t.help.hint)}<br><i>Com dica, esta questão vale +5 XP e não conta para a sequência.</i></div>`}
 function nextBtn(){return '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="secondary" onclick="nextT()">Próxima →</button></div>'}
 function showHelp(){let h=T.t.help,n=T.tries,html=`<div class="feedback bad"><b>Ainda não.</b> Tente de novo! 💡 ${esc(h.hint)}</div>`;if(n>=2)html+=`<div class="lesson-box"><b>Passo a passo para resolver</b><ol>${h.method.map(m=>`<li>${esc(m)}</li>`).join('')}</ol><b>Exemplo parecido:</b> ${esc(h.example.q)}${h.example.steps.map((x,k)=>`<p style="margin:6px 0">${k+1}. ${esc(x)}</p>`).join('')}</div>`;if(n>=3)html+=`<button class="secondary" onclick="revealT()">Ver resolução desta questão</button>`;document.querySelector('#tFb').innerHTML=html;let a=document.querySelector('#tAns');a.focus();a.select()}
-function revealT(){T.answered=true;document.querySelector('#tFb').innerHTML=`<div class="feedback bad">Resposta: <b>${esc(T.q.a)}</b>. ${esc(T.q.ex)} (sem XP nesta questão)</div>${nextBtn()}`}
+function revealT(){T.answered=true;document.querySelector('#tFb').innerHTML=`<div class="feedback bad">Resposta: <b>${esc(T.q.a)}</b>. ${esc(T.q.ex)} (sem XP nesta questão)</div>${nextBtn()}`;showSol()}
 save();setView('home');
 </script>
 </body>
